@@ -42,7 +42,13 @@ const MapComponent: React.FC<MapComponentProps> = ({ nodes, edges, primaryNodeId
     const initial = node.data.name ? node.data.name.charAt(0).toUpperCase() : '?';
     const isPrimary = node.id === primaryNodeId;
     const isTarget = !!(foundNodeIds && foundNodeIds.has(node.id));
-    const displayRelation = relation === 'Primary Person' ? (language ? t('findOrigin', language) : 'ME') : (language ? tRel(relation, language) : relation);
+    const rawRelation = relation === 'Primary Person' 
+      ? (language === 'hi' ? 'मुख्य व्यक्ति (स्वयं)' : 'Self (Root)') 
+      : (language ? tRel(relation, language) : relation);
+
+    const detailText = node.data.gotra 
+      ? `${node.data.gotra} • ${rawRelation}` 
+      : rawRelation;
 
     const borderClass = isTarget
       ? 'border-4 border-green-500 ring-4 ring-green-400 shadow-[0_0_20px_rgba(34,197,94,0.95)] animate-green-attention'
@@ -71,7 +77,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ nodes, edges, primaryNodeId
         <div class="w-4 h-4 rotate-45 -mt-3 relative z-0 border-r border-b ${pinBorder}" style="background-color: ${pinBg}"></div>
         <div class="absolute -bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center whitespace-nowrap ${badgeClass} px-2 py-0.5 rounded-sm z-20">
           <span class="font-bold text-[#4a2e12] text-xs leading-tight">${node.data.name}</span>
-          <span class="text-[9px] uppercase tracking-widest leading-tight ${relationClass}">${displayRelation}</span>
+          <span class="text-[9px] uppercase tracking-widest leading-tight ${relationClass}">${detailText}</span>
         </div>
       </div>
     `;
@@ -113,11 +119,74 @@ const MapComponent: React.FC<MapComponentProps> = ({ nodes, edges, primaryNodeId
               icon={createPersonIcon(node, relation)}
               zIndexOffset={foundNodeIds?.has(node.id) ? 2000 : (node.id === primaryNodeId ? 1000 : 0)}
             >
-              <Popup className="ancient-popup">
-                <div className="parchment-card p-3 text-center text-[#4a2e12] border border-[#8b5a2b] min-w-[150px]">
-                  <h3 className="font-bold text-lg mb-1">{node.data.name || t('unknown', language)}</h3>
-                  <div className="text-sm font-bold text-[#daa520] uppercase tracking-widest mb-1 border-b border-[#8b5a2b] pb-1">{relation === 'Primary Person' ? t('findOrigin', language) : tRel(relation, language)}</div>
-                  <p className="text-xs italic mt-1">{node.data.address || t('unknownOrigin', language)}</p>
+              <Popup className="ancient-popup" maxWidth={280}>
+                <div className="parchment-card p-3.5 text-[#4a2e12] border-2 border-[#8b5a2b] shadow-xl rounded-sm flex flex-col gap-2 min-w-[210px] max-w-[260px]">
+                  {/* Header: Photo + Name + Relation */}
+                  <div className="flex items-center gap-3 border-b border-[#8b5a2b]/40 pb-2">
+                    {node.data.mainImage ? (
+                      <img src={node.data.mainImage} alt={node.data.name} className="w-12 h-12 object-cover rounded-sm border-2 border-[#8b5a2b] shadow-sm shrink-0" />
+                    ) : (
+                      <div className="w-12 h-12 rounded-sm border-2 border-[#8b5a2b] bg-[#e8dcc4] flex items-center justify-center font-bold text-lg text-[#8b5a2b] shrink-0">
+                        {node.data.name ? node.data.name.charAt(0).toUpperCase() : '?'}
+                      </div>
+                    )}
+                    <div className="flex flex-col overflow-hidden text-left">
+                      <h3 className="font-bold text-base text-[#4a2e12] truncate leading-tight">{node.data.name || t('unknown', language)}</h3>
+                      <span className="text-[11px] font-bold text-[#b8860b] uppercase tracking-wider mt-0.5">
+                        {relation === 'Primary Person' 
+                          ? (language === 'hi' ? 'मुख्य व्यक्ति (स्वयं)' : 'Self (Root Person)') 
+                          : tRel(relation, language)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Useful Person Details */}
+                  <div className="flex flex-col gap-1 text-xs">
+                    {node.data.gotra && (
+                      <div className="flex justify-between items-center py-0.5 border-b border-[#8b5a2b]/20">
+                        <span className="font-bold text-[#8b5a2b]">{language === 'hi' ? 'गोत्र:' : 'Gotra:'}</span>
+                        <span className="font-semibold">{node.data.gotra}</span>
+                      </div>
+                    )}
+
+                    {(node.data.age || node.data.birthdate || node.data.deathdate) && (
+                      <div className="flex justify-between items-center py-0.5 border-b border-[#8b5a2b]/20">
+                        <span className="font-bold text-[#8b5a2b]">{language === 'hi' ? 'आयु / तिथि:' : 'Age / Dates:'}</span>
+                        <span className="font-semibold text-right">
+                          {node.data.age ? `${node.data.age} ${language === 'hi' ? 'वर्ष' : 'yrs'}` : ''}
+                          {node.data.birthdate ? ` (*${node.data.birthdate})` : ''}
+                          {node.data.deathdate ? ` (†${node.data.deathdate})` : ''}
+                        </span>
+                      </div>
+                    )}
+
+                    {node.data.gender && (
+                      <div className="flex justify-between items-center py-0.5 border-b border-[#8b5a2b]/20">
+                        <span className="font-bold text-[#8b5a2b]">{language === 'hi' ? 'लिंग:' : 'Gender:'}</span>
+                        <span className="font-semibold">{language ? t(node.data.gender.toLowerCase() as any, language) : node.data.gender}</span>
+                      </div>
+                    )}
+
+                    {node.data.address && (
+                      <div className="flex flex-col pt-1">
+                        <span className="font-bold text-[11px] text-[#8b5a2b] flex items-center gap-1">
+                          📍 {language === 'hi' ? 'मूल स्थान / पता:' : 'Origin / Address:'}
+                        </span>
+                        <span className="text-xs italic text-[#4a2e12]/90 mt-0.5 leading-snug">{node.data.address}</span>
+                      </div>
+                    )}
+
+                    {node.data.bodyDescription && (
+                      <div className="flex flex-col pt-1 border-t border-[#8b5a2b]/20 mt-1">
+                        <span className="font-bold text-[10px] text-[#8b5a2b] uppercase tracking-wider">
+                          {language === 'hi' ? 'विवरण:' : 'Description:'}
+                        </span>
+                        <p className="text-[11px] text-[#4a2e12]/80 italic line-clamp-2 mt-0.5">
+                          {node.data.bodyDescription}
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </Popup>
             </Marker>

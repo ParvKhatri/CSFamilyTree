@@ -11,6 +11,12 @@ node_modules
 dist
 dist-ssr
 *.local
+dev-dist
+.env
+.env.*
+!.env.example
+data_sync/
+data_sync_config.json
 
 # Editor directories and files
 .vscode/*

@@ -37,7 +37,7 @@ import OnScreenTour from './components/OnScreenTour';
 import { findRelations } from './utils/relationFinder';
 import { useLanguage } from './LanguageContext';
 import { t } from './i18n';
-import { Settings, Volume2, VolumeX } from 'lucide-react';
+import { Settings, Volume2, VolumeX, Download } from 'lucide-react';
 
 const nodeTypes = {
   person: PersonNode,
@@ -83,14 +83,44 @@ const FamilyTreeApp = () => {
   });
   const [tourCurrentStep, setTourCurrentStep] = useState<number>(0);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [isAppInstalled, setIsAppInstalled] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (window.navigator as any).standalone === true ||
+        document.referrer.includes('android-app://')
+      );
+    }
+    return false;
+  });
 
   useEffect(() => {
     const handleBeforeInstall = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e);
     };
+
+    const handleAppInstalled = () => {
+      setIsAppInstalled(true);
+      setDeferredPrompt(null);
+    };
+
+    const mediaQuery = window.matchMedia('(display-mode: standalone)');
+    const handleDisplayChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        setIsAppInstalled(true);
+      }
+    };
+
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    mediaQuery.addEventListener?.('change', handleDisplayChange);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+      mediaQuery.removeEventListener?.('change', handleDisplayChange);
+    };
   }, []);
   
   // Music State
@@ -730,6 +760,17 @@ const FamilyTreeApp = () => {
     setIsOnScreenTourActive(true);
   };
 
+  const handleInstallApp = () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => {});
+    } else {
+      alert(language === 'hi' 
+        ? "फ़ोन में ऐप इंस्टॉल करने के लिए:\nब्राउज़र के ऊपर दाईं ओर तीन बिंदुओं (⋮) या शेयर आइकन पर टैप करें और 'Add to Home screen' (होम स्क्रीन पर जोड़ें) या 'Install App' चुनें।" 
+        : "To install app on your phone:\nTap browser menu (⋮ or Share) and select 'Add to Home screen' or 'Install App'.");
+    }
+  };
+
   const editingData = editingNodeId ? nodes.find(n => n.id === editingNodeId)?.data : null;
   const [isLocked, setIsLocked] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
@@ -766,6 +807,18 @@ const FamilyTreeApp = () => {
               <span className="font-bold uppercase tracking-widest text-xs hidden sm:inline">{t('unlocked', language)}</span>
             </>
           )}
+        </button>
+      )}
+
+      {/* PWA Install App Button (Centered between Lock & Menu, only shown when app is NOT installed) */}
+      {!isMapActive && !isAppInstalled && (
+        <button
+          onClick={handleInstallApp}
+          className="absolute top-4 left-1/2 -translate-x-1/2 z-[40] px-3.5 py-2.5 text-[#fdf5e6] bg-[#8b5a2b] hover:bg-[#6c421b] rounded-sm shadow-xl border-2 border-[#5c3a18] transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 animate-pop-in"
+          title={language === 'hi' ? 'ऐप इंस्टॉल करें (Install App)' : 'Install App'}
+        >
+          <Download size={16} strokeWidth={2.5} />
+          <span className="font-bold text-xs uppercase tracking-wider">Install</span>
         </button>
       )}
 
