@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Yatra One', 'Amita', cursive;
+  overflow: hidden;
+  background-color: #f4ecd8;
+}
+
+/* Ancient Paper Texture */
+.ancient-bg {
+  background-color: #f4ecd8;
+  background-image: 
+    radial-gradient(circle, transparent 20%, #f4ecd8 20%, #f4ecd8 80%, transparent 80%, transparent),
+    radial-gradient(circle, transparent 20%, #f4ecd8 20%, #f4ecd8 80%, transparent 80%, transparent) 25px 25px,
+    linear-gradient(#e8dcc4 2px, transparent 2px) 0 -1px,
+    linear-gradient(90deg, #e8dcc4 2px, #f4ecd8 2px) -1px 0;
+  background-size: 50px 50px, 50px 50px, 25px 25px, 25px 25px;
+  position: relative;
+}
+
+.ancient-bg::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.15'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Scroll / Parchment Card */
+.parchment-card {
+  background: #fdf5e6;
+  border: 2px solid #8b5a2b;
+  box-shadow: 2px 4px 10px rgba(100, 60, 20, 0.4), inset 0 0 15px rgba(139, 90, 43, 0.2);
+  border-radius: 4px;
+}
+
+.ornate-border {
+  border: 3px double #8b5a2b;
+}
+
+/* Animations */
+@keyframes fadeInScale {
+  0% { opacity: 0; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fadeInUp {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 1s ease-out forwards;
+}
+
+.animate-spin-slow {
+  animation: spin 8s linear infinite;
+}
+
+.animate-pop-in {
+  animation: fadeInScale 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes greenPulseZoom {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 16px 4px rgba(34, 197, 94, 0.9);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+  }
+}
+
+.animate-green-attention {
+  animation: greenPulseZoom 1.4s ease-in-out infinite;
+  border-color: #22c55e !important;
+}
+
+@keyframes pulseGlow {
+  0% { box-shadow: 0 0 0 0 rgba(218, 165, 32, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(218, 165, 32, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(218, 165, 32, 0); }
+}
+
+@keyframes pulseGlowGreen {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+  70% { box-shadow: 0 0 0 12px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+.glow-target-green {
+  animation: pulseGlowGreen 2s infinite;
+  border-color: #22c55e !important;
+}
+
+/* Map Overrides */
+.map-ancient-filter {
+  filter: sepia(0.8) hue-rotate(-15deg) contrast(1.2) saturate(0.5);
+}
+
+.ancient-popup .leaflet-popup-content-wrapper {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.ancient-popup .leaflet-popup-tip {
+  background: #fdf5e6;
+  border: 1px solid #8b5a2b;
+}
+
+.custom-leaflet-icon {
+  background: transparent;
+  border: none;
+}
+
+/* Custom Scrollbar for Modals */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f4ecd8; 
+}
+::-webkit-scrollbar-thumb {
+  background: #a0522d; 
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8b4513; 
+}
