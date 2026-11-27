@@ -10,7 +10,8 @@ interface SeekModalProps {
 }
 
 const allRelations = [
-  'Brother', 'Sister', 'CousinBrother', 'CousinSister', 'Cousin', 'Mama', 'Nana', 'Nani', 'Chacha', 'Tau', 'Bua', 
+  'Father', 'Mother', 'Brother', 'Sister', 'CousinBrother', 'CousinSister', 'Cousin', 
+  'Mama', 'Mami', 'Nana', 'Nani', 'Chacha', 'Tau', 'Bua', 
   'Fufa', 'Mosa', 'Mausi', 'Beta', 'Beti', 'Pota', 'Poti', 
   'Dada', 'Dadi', 'Pardada'
 ];

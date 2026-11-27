@@ -342,71 +342,14 @@ const FamilyTreeApp = () => {
     });
   }, [nodes, handleAddRelationClick, handleEditNodeClick, handleViewNodeClick, handleSetPrimaryNodeClick, foundNodeIds, activeSearch, primaryNodeId, isOnScreenTourActive, tourCurrentStep]);
 
-  const propagateGotra = (currentNodes: Node<PersonData>[], currentEdges: Edge[], startNodeId: string, gotra: string) => {
-    if (!gotra) return currentNodes;
-    
-    const nodesMap = new Map(currentNodes.map(n => [n.id, n]));
-    const newNodes = [...currentNodes];
-    
-    // BFS to find all agnatic (patrilineal) relatives
-    const queue = [startNodeId];
-    const visited = new Set<string>();
-    const toUpdate = new Set<string>();
-
-    while (queue.length > 0) {
-      const currentId = queue.shift()!;
-      if (visited.has(currentId)) continue;
-      visited.add(currentId);
-      
-      const node = nodesMap.get(currentId);
-      if (!node) continue;
-      
-      toUpdate.add(currentId);
-      
-      // If the current node is female, her gotra doesn't pass to her children (in patrilineal tradition)
-      // but she gets her father's gotra. So we can traverse UP to her father, but NOT DOWN to her children.
-      
-      // Find Fathers (UP)
-      const parentEdges = currentEdges.filter(e => e.target === currentId);
-      for (const e of parentEdges) {
-        const parent = nodesMap.get(e.source);
-        if (parent && parent.data.gender === 'Male' && !visited.has(parent.id)) {
-          queue.push(parent.id);
-        }
-      }
-      
-      // Find Children (DOWN) - ONLY if current node is Male
-      if (node.data.gender === 'Male') {
-        const childEdges = currentEdges.filter(e => e.source === currentId);
-        for (const e of childEdges) {
-          if (!visited.has(e.target)) {
-            queue.push(e.target);
-          }
-        }
-      }
-    }
-
-    // Update all found nodes
-    return newNodes.map(n => {
-      if (toUpdate.has(n.id) && n.data.gotra !== gotra) {
-        return { ...n, data: { ...n.data, gotra } };
-      }
-      return n;
-    });
-  };
-
   const handleSaveMember = (data: Partial<PersonData>, relationSpec: string) => {
     if (editingNodeId) {
-      let updatedNodes = nodes.map(n => {
+      const updatedNodes = nodes.map(n => {
         if (n.id === editingNodeId) {
           return { ...n, data: { ...n.data, ...data } };
         }
         return n;
       });
-      
-      if (data.gotra) {
-        updatedNodes = propagateGotra(updatedNodes, edges, editingNodeId, data.gotra);
-      }
       
       setNodes(updatedNodes);
       setEditingNodeId(null);
@@ -486,11 +429,6 @@ const FamilyTreeApp = () => {
         else if (modalDirection === 'top' && data.gender === 'Male' && sourceNode.data.gotra) {
           newNode.data.gotra = sourceNode.data.gotra;
         }
-      }
-
-      // If this new node has a Gotra (either typed in or inherited), propagate it
-      if (newNode.data.gotra) {
-        updatedNodes = propagateGotra(updatedNodes, updatedEdges, newNodeId, newNode.data.gotra);
       }
 
       setNodes(updatedNodes);

@@ -62,7 +62,7 @@ export const translations = {
     adminControls: "Admin Controls",
     adminKeyPlaceholder: "Enter admin secret key",
     toggleSync: "Toggle Sync",
-    rel_Mama: "Mama", rel_Nana: "Nana", rel_Nani: "Nani", rel_Chacha: "Chacha", rel_Tau: "Tau",
+    rel_Mama: "Mama", rel_Mami: "Mami", rel_Nana: "Nana", rel_Nani: "Nani", rel_Chacha: "Chacha", rel_Tau: "Tau",
     rel_Bua: "Bua", rel_Fufa: "Fufa", rel_Mosa: "Mosa", rel_Mausi: "Mausi", rel_Beta: "Beta", rel_Beti: "Beti",
     rel_Pota: "Pota", rel_Poti: "Poti", rel_Dada: "Dada", rel_Dadi: "Dadi", rel_Pardada: "Pardada", 
     rel_Cousin: "Cousin (All)", rel_CousinBrother: "Cousin Brother", rel_CousinSister: "Cousin Sister"
@@ -128,7 +128,7 @@ export const translations = {
     adminControls: "प्रशासक नियंत्रण",
     adminKeyPlaceholder: "एडमिन सीक्रेट की दर्ज करें",
     toggleSync: "सिंक चालू/बंद करें",
-    rel_Mama: "मामा", rel_Nana: "नाना", rel_Nani: "नानी", rel_Chacha: "चाचा", rel_Tau: "ताऊ",
+    rel_Mama: "मामा", rel_Mami: "मामी", rel_Nana: "नाना", rel_Nani: "नानी", rel_Chacha: "चाचा", rel_Tau: "ताऊ",
     rel_Bua: "बुआ", rel_Fufa: "फूफा", rel_Mosa: "मौसा", rel_Mausi: "मौसी", rel_Beta: "बेटा", rel_Beti: "बेटी",
     rel_Pota: "पोता", rel_Poti: "पोती", rel_Dada: "दादा", rel_Dadi: "दादी", rel_Pardada: "परदादा", 
     rel_Cousin: "कज़िन (सभी)", rel_CousinBrother: "कज़िन भाई", rel_CousinSister: "कज़िन बहन"
@@ -151,7 +151,7 @@ export const tRel = (relName: string, lang?: Language | null) => {
   const map: Record<string, keyof typeof translations.en> = {
     'Brother': 'brother', 'Sister': 'sister', 'Father': 'father', 'Mother': 'mother',
     'Son': 'son', 'Daughter': 'daughter', 'Husband': 'husband', 'Wife': 'wife', 'Partner': 'partner',
-    'Mama': 'rel_Mama', 'Nana': 'rel_Nana', 'Nani': 'rel_Nani', 'Chacha': 'rel_Chacha', 'Tau': 'rel_Tau',
+    'Mama': 'rel_Mama', 'Mami': 'rel_Mami', 'Nana': 'rel_Nana', 'Nani': 'rel_Nani', 'Chacha': 'rel_Chacha', 'Tau': 'rel_Tau',
     'Bua': 'rel_Bua', 'Fufa': 'rel_Fufa', 'Mosa': 'rel_Mosa', 'Mausi': 'rel_Mausi', 'Beta': 'rel_Beta',
     'Beti': 'rel_Beti', 'Pota': 'rel_Pota', 'Poti': 'rel_Poti', 'Dada': 'rel_Dada', 'Dadi': 'rel_Dadi',
     'Pardada': 'rel_Pardada', 'Cousin': 'rel_Cousin', 'CousinBrother': 'rel_CousinBrother', 'CousinSister': 'rel_CousinSister'

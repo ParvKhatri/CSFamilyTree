@@ -65,7 +65,21 @@ export const findRelations = (
     }
   });
 
-  // Any two people sharing a direct parent are siblings
+  // Partners share children: If P is a direct parent of C, any partner of P is also a parent of C
+  directParentsOf.forEach((parents, childId) => {
+    const spouseParents = new Set<string>();
+    parents.forEach(p => {
+      directPartnersOf.get(p)?.forEach(spouse => {
+        spouseParents.add(spouse);
+      });
+    });
+    spouseParents.forEach(spouse => {
+      parents.add(spouse);
+      directChildrenOf.get(spouse)?.add(childId);
+    });
+  });
+
+  // Any two people sharing ANY direct parent are siblings
   directChildrenOf.forEach((children) => {
     const arr = Array.from(children);
     for (let i = 0; i < arr.length; i++) {
@@ -106,14 +120,17 @@ export const findRelations = (
   });
 
   // 3. Consolidated Parent & Child Resolution through Sibling Clusters
-  // All siblings share all parents!
+  // All siblings share all parents and their partners!
   const allParentsOf = (id: string): string[] => {
     const cluster = siblingClusterOf.get(id) || new Set([id]);
     const parents = new Set<string>();
     cluster.forEach(sibId => {
-      directParentsOf.get(sibId)?.forEach(p => parents.add(p));
+      directParentsOf.get(sibId)?.forEach(p => {
+        parents.add(p);
+        directPartnersOf.get(p)?.forEach(sp => parents.add(sp));
+      });
     });
-    return Array.from(parents);
+    return Array.from(parents).filter(pId => pId !== id);
   };
 
   const getFathers = (id: string): string[] => {
@@ -181,6 +198,34 @@ export const findRelations = (
         found = getSisters(startNodeId);
         break;
       }
+      case 'father':
+      case 'pita':
+      case 'pitaji': {
+        found = getFathers(startNodeId);
+        break;
+      }
+      case 'mother':
+      case 'mata':
+      case 'mataji':
+      case 'maa': {
+        found = getMothers(startNodeId);
+        break;
+      }
+      case 'partner':
+      case 'spouse': {
+        found = getPartners(startNodeId);
+        break;
+      }
+      case 'husband':
+      case 'pati': {
+        found = getPartners(startNodeId).filter(pid => getGender(pid) === 'Male');
+        break;
+      }
+      case 'wife':
+      case 'patni': {
+        found = getPartners(startNodeId).filter(pid => getGender(pid) === 'Female');
+        break;
+      }
       case 'beta':
       case 'son': {
         found = getSons(startNodeId);
@@ -246,21 +291,53 @@ export const findRelations = (
         break;
       }
       case 'mama': {
-        // Mother's brothers
+        // Mother's brothers & Sons of Nana/Nani
         const mothers = getMothers(startNodeId);
         const mamas = new Set<string>();
         mothers.forEach(m => {
           getBrothers(m).forEach(b => mamas.add(b));
+          allParentsOf(m).forEach(gp => {
+            getSons(gp).forEach(son => {
+              if (son !== startNodeId && !mothers.includes(son)) {
+                mamas.add(son);
+              }
+            });
+          });
         });
         found = Array.from(mamas);
         break;
       }
+      case 'mami': {
+        // Mama's wives
+        const mothers = getMothers(startNodeId);
+        const mamis = new Set<string>();
+        mothers.forEach(m => {
+          const mamas = new Set<string>(getBrothers(m));
+          allParentsOf(m).forEach(gp => {
+            getSons(gp).forEach(son => {
+              if (son !== startNodeId && !mothers.includes(son)) mamas.add(son);
+            });
+          });
+          mamas.forEach(mama => {
+            getPartners(mama).filter(p => getGender(p) === 'Female').forEach(w => mamis.add(w));
+          });
+        });
+        found = Array.from(mamis);
+        break;
+      }
       case 'mausi': {
-        // Mother's sisters
+        // Mother's sisters & Daughters of Nana/Nani
         const mothers = getMothers(startNodeId);
         const mausis = new Set<string>();
         mothers.forEach(m => {
           getSisters(m).forEach(s => mausis.add(s));
+          allParentsOf(m).forEach(gp => {
+            getDaughters(gp).forEach(d => {
+              if (d !== m && !mothers.includes(d)) {
+                mausis.add(d);
+              }
+            });
+          });
         });
         found = Array.from(mausis);
         break;
@@ -270,8 +347,14 @@ export const findRelations = (
         const mothers = getMothers(startNodeId);
         const mosas = new Set<string>();
         mothers.forEach(m => {
-          getSisters(m).forEach(mausi => {
-            getPartners(mausi).forEach(p => mosas.add(p));
+          const mausis = new Set<string>(getSisters(m));
+          allParentsOf(m).forEach(gp => {
+            getDaughters(gp).forEach(d => {
+              if (d !== m && !mothers.includes(d)) mausis.add(d);
+            });
+          });
+          mausis.forEach(mausi => {
+            getPartners(mausi).filter(p => getGender(p) === 'Male').forEach(h => mosas.add(h));
           });
         });
         found = Array.from(mosas);
@@ -287,21 +370,35 @@ export const findRelations = (
       case 'dadi': {
         const fathers = getFathers(startNodeId);
         const dadis = new Set<string>();
-        fathers.forEach(f => getMothers(f).forEach(d => dadis.add(d)));
+        fathers.forEach(f => {
+          getMothers(f).forEach(d => dadis.add(d));
+          getFathers(f).forEach(dada => {
+            getPartners(dada).filter(p => getGender(p) === 'Female').forEach(d => dadis.add(d));
+          });
+        });
         found = Array.from(dadis);
         break;
       }
       case 'nana': {
+        // Mother's fathers
         const mothers = getMothers(startNodeId);
         const nanas = new Set<string>();
-        mothers.forEach(m => getFathers(m).forEach(n => nanas.add(n)));
+        mothers.forEach(m => {
+          getFathers(m).forEach(n => nanas.add(n));
+        });
         found = Array.from(nanas);
         break;
       }
       case 'nani': {
+        // Mother's mothers
         const mothers = getMothers(startNodeId);
         const nanis = new Set<string>();
-        mothers.forEach(m => getMothers(m).forEach(n => nanis.add(n)));
+        mothers.forEach(m => {
+          getMothers(m).forEach(n => nanis.add(n));
+          getFathers(m).forEach(nana => {
+            getPartners(nana).filter(p => getGender(p) === 'Female').forEach(n => nanis.add(n));
+          });
+        });
         found = Array.from(nanis);
         break;
       }
@@ -384,9 +481,11 @@ export const determineRelationLabel = (
   if (startNodeId === targetNodeId) return 'Primary Person';
   
   const allRelTypes = [
-    'Brother', 'Sister', 'CousinBrother', 'CousinSister', 'Cousin', 
-    'Mama', 'Nana', 'Nani', 'Chacha', 'Tau', 'Bua', 
-    'Fufa', 'Mosa', 'Mausi', 'Beta', 'Beti', 'Pota', 'Poti', 
+    'Father', 'Mother', 'Brother', 'Sister', 'Husband', 'Wife', 'Partner',
+    'Son', 'Daughter', 'Beta', 'Beti',
+    'CousinBrother', 'CousinSister', 'Cousin', 
+    'Mama', 'Mami', 'Nana', 'Nani', 'Chacha', 'Tau', 'Bua', 
+    'Fufa', 'Mosa', 'Mausi', 'Pota', 'Poti', 
     'Dada', 'Dadi', 'Pardada'
   ];
 
