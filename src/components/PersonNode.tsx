@@ -12,6 +12,7 @@ const PersonNode: React.FC<NodeProps<PersonData>> = ({ id, data, selected }) => 
 
   const isTourAction = !!(data.allowedTourAction && data.allowedTourAction !== 'any' && data.allowedTourAction !== 'click-node');
   const shouldShowButtons = (showButtons || selected || isTourAction) && !data.isFaded;
+  const isFemale = data.gender === 'Female';
 
   const handleCardClick = () => {
     // In tour mode: step 0 requires clicking the node to reveal buttons
@@ -85,6 +86,7 @@ const PersonNode: React.FC<NodeProps<PersonData>> = ({ id, data, selected }) => 
     <div 
       data-tour={data.isTourTarget ? 'node-me' : undefined}
       className={`relative w-48 parchment-card transition-all duration-500 animate-pop-in z-10 cursor-pointer
+        ${isFemale ? 'parchment-card-female' : ''}
         ${selected ? 'ring-2 ring-yellow-600 scale-105' : ''} 
         ${data.isTarget ? 'glow-target-green ring-8 ring-green-500 scale-[1.15] z-30' : ''}
         ${data.isFaded ? 'opacity-30 grayscale-[60%]' : 'opacity-100'}
@@ -167,12 +169,18 @@ const PersonNode: React.FC<NodeProps<PersonData>> = ({ id, data, selected }) => 
 
       {/* Node Content */}
       <div className="flex flex-col items-center p-3.5 text-center">
-        <div className="w-24 h-24 rounded-md mb-2 p-0.5 bg-[#fdf5e6] border-2 border-[#8b5a2b]/70 shadow-sm relative">
-          <div className="w-full h-full rounded-sm overflow-hidden bg-[#e8dcc4] border border-[#8b5a2b]/20">
+        <div className={`w-24 h-24 rounded-md mb-2 p-0.5 border-2 shadow-sm relative ${
+          isFemale ? 'bg-[#fef4f7] border-[#9c5163]/70' : 'bg-[#fdf5e6] border-[#8b5a2b]/70'
+        }`}>
+          <div className={`w-full h-full rounded-sm overflow-hidden border ${
+            isFemale ? 'bg-[#fae6ec] border-[#9c5163]/25' : 'bg-[#e8dcc4] border-[#8b5a2b]/20'
+          }`}>
             {data.mainImage ? (
               <img src={data.mainImage} alt={data.name} className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-[#8b5a2b] font-bold text-2xl">
+              <div className={`w-full h-full flex items-center justify-center font-bold text-2xl ${
+                isFemale ? 'text-[#9c5163]' : 'text-[#8b5a2b]'
+              }`}>
                 {data.name ? data.name.charAt(0).toUpperCase() : '?'}
               </div>
             )}

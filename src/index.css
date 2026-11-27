@@ -49,6 +49,13 @@ html, body, #root {
   border-radius: 4px;
 }
 
+/* Female Parchment Card - Light Soft Pink Parchment Shade */
+.parchment-card-female {
+  background: #fdf0f4 !important;
+  border-color: #9c5163 !important;
+  box-shadow: 2px 4px 10px rgba(130, 50, 70, 0.35), inset 0 0 16px rgba(220, 140, 160, 0.22) !important;
+}
+
 .ornate-border {
   border: 3px double #8b5a2b;
 }

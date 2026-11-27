@@ -48,10 +48,12 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({ isOpen, onClose, pers
     setFullscreenImage(allImages[prevIdx]);
   };
 
+  const isFemale = person.gender === 'Female';
+
   return (
     <>
       <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-3 sm:p-4 overflow-y-auto">
-        <div data-tour="profile-modal" className="parchment-card w-full max-w-lg flex flex-col relative animate-pop-in border-4 border-[#8b5a2b] shadow-2xl p-6 sm:p-7 max-h-[90vh] overflow-y-auto">
+        <div data-tour="profile-modal" className={`parchment-card ${isFemale ? 'parchment-card-female border-[#9c5163]' : 'border-[#8b5a2b]'} w-full max-w-lg flex flex-col relative animate-pop-in border-4 shadow-2xl p-6 sm:p-7 max-h-[90vh] overflow-y-auto`}>
           
           {/* Decorative corners */}
           <div className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-[#8b5a2b] pointer-events-none"></div>

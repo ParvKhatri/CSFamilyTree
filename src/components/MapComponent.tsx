@@ -50,27 +50,30 @@ const MapComponent: React.FC<MapComponentProps> = ({ nodes, edges, primaryNodeId
       ? `${node.data.gotra} • ${rawRelation}` 
       : rawRelation;
 
+    const isFemale = node.data.gender === 'Female';
     const borderClass = isTarget
       ? 'border-4 border-green-500 ring-4 ring-green-400 shadow-[0_0_20px_rgba(34,197,94,0.95)] animate-green-attention'
       : isPrimary 
         ? 'border-4 border-[#daa520] shadow-[0_0_15px_rgba(218,165,32,0.8)]' 
-        : 'border-2 border-[#8b5a2b] shadow-lg';
+        : (isFemale ? 'border-2 border-[#9c5163] shadow-lg' : 'border-2 border-[#8b5a2b] shadow-lg');
 
-    const pinBg = isTarget ? '#22c55e' : (isPrimary ? '#daa520' : '#8b5a2b');
+    const pinBg = isTarget ? '#22c55e' : (isPrimary ? '#daa520' : (isFemale ? '#b86377' : '#8b5a2b'));
     const pinBorder = isTarget ? 'border-green-600' : (isPrimary ? 'border-[#daa520]' : 'border-transparent');
     const badgeClass = isTarget
       ? 'bg-[#f0fdf4] border-2 border-green-500 shadow-[0_0_10px_rgba(34,197,94,0.6)]'
-      : 'bg-[#fdf5e6] border border-[#8b5a2b] shadow-md';
+      : (isFemale 
+          ? 'bg-[#fdf0f4] border border-[#9c5163] shadow-md' 
+          : 'bg-[#fdf5e6] border border-[#8b5a2b] shadow-md');
     const relationClass = isTarget
       ? 'text-green-700 font-black'
-      : 'text-[#daa520] font-black';
+      : (isFemale ? 'text-[#a1435a] font-black' : 'text-[#daa520] font-black');
     
     const html = `
       <div class="relative flex flex-col items-center transform -translate-y-1/2 -translate-x-1/2">
-        <div class="w-12 h-12 rounded-md ${borderClass} bg-[#e8dcc4] overflow-hidden flex items-center justify-center relative z-10 transition-transform">
+        <div class="w-12 h-12 rounded-md ${borderClass} ${isFemale ? 'bg-[#fae6ec]' : 'bg-[#e8dcc4]'} overflow-hidden flex items-center justify-center relative z-10 transition-transform">
           ${hasImage 
             ? `<img src="${node.data.mainImage}" class="w-full h-full object-cover" />`
-            : `<span class="text-[#8b5a2b] font-bold text-lg">${initial}</span>`
+            : `<span class="${isFemale ? 'text-[#9c5163]' : 'text-[#8b5a2b]'} font-bold text-lg">${initial}</span>`
           }
         </div>
         <!-- Pin point -->
@@ -120,7 +123,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ nodes, edges, primaryNodeId
               zIndexOffset={foundNodeIds?.has(node.id) ? 2000 : (node.id === primaryNodeId ? 1000 : 0)}
             >
               <Popup className="ancient-popup" maxWidth={280}>
-                <div className="parchment-card p-3.5 text-[#4a2e12] border-2 border-[#8b5a2b] shadow-xl rounded-sm flex flex-col gap-2 min-w-[210px] max-w-[260px]">
+                <div className={`parchment-card ${node.data.gender === 'Female' ? 'parchment-card-female' : ''} p-3.5 text-[#4a2e12] border-2 border-[#8b5a2b] shadow-xl rounded-sm flex flex-col gap-2 min-w-[210px] max-w-[260px]`}>
                   {/* Header: Photo + Name + Relation */}
                   <div className="flex items-center gap-3 border-b border-[#8b5a2b]/40 pb-2">
                     {node.data.mainImage ? (
